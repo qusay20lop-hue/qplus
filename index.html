@@ -1,0 +1,31 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Q plus">
+<title>Q plus</title><style>
+:root{color-scheme:light dark;--bg:#eef1f7;--fg:#101426;--mut:#5d6478;--card:#fff;--ac:#3b35d6}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1020;--fg:#eef0fb;--mut:#9aa1bb;--card:#181c33;--ac:#8d88ff}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px -apple-system,sans-serif;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom)}
+main{max-width:600px;margin:auto}h1{font-size:40px;margin:28px 0 14px}
+input{box-sizing:border-box;width:100%;padding:13px;border:0;border-radius:14px;background:var(--card);color:var(--fg);font-size:16px}
+.app{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid #8884}
+.ic{width:64px;height:64px;border-radius:15px;background:var(--ac);object-fit:cover;flex:none}
+.in{flex:1;min-width:0}.in b{display:block}.in span{color:var(--mut);font-size:14px}
+a{background:var(--ac);color:var(--bg);padding:8px 18px;border-radius:20px;text-decoration:none;font-weight:700}
+</style></head><body><main>
+<h1>Q plus</h1><input id="q" type="search" placeholder="ابحث عن تطبيق"><div id="list">جارٍ التحميل…</div></main>
+<script>
+const list=document.getElementById('list'),q=document.getElementById('q');let apps=[];
+const base=new URL('.',location.href).href;
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+function show(){list.textContent='';
+ const found=apps.filter(a=>a.name.toLowerCase().includes(q.value.toLowerCase()));
+ if(!found.length){list.textContent='لا توجد تطبيقات';return}
+ for(const a of found){
+  const row=el('div','app'),img=el(a.icon?'img':'div','ic'),info=el('div','in'),btn=el('a','','تثبيت');
+  if(a.icon){img.src=a.icon;img.alt=''}
+  info.append(el('b','',a.name),el('span','',a.version+' ، '+a.description));
+  btn.href='itms-services://?action=download-manifest&url='+encodeURIComponent(base+a.plist);
+  row.append(img,info,btn);list.append(row)}}
+fetch('apps.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{apps=d;show()}).catch(()=>list.textContent='تعذر قراءة apps.json، تأكد من صحته');
+q.oninput=show;
+</script></body></html>
